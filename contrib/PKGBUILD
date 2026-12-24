@@ -5,6 +5,7 @@ pkgdesc='Hardware-key OSD for ASUS laptops'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Fl4nor/asus-osd'
 license=('MIT')
+options=('!debug')
 depends=('gcc-libs' 'glibc')
 makedepends=('cargo')
 checkdepends=('dbus')

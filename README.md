@@ -4,7 +4,9 @@ On-screen feedback for ASUS laptop hardware keys on Linux. Runs in your user ses
 
 ## Install
 
-Build with Rust 1.85+ from a release checkout.
+On Arch or Omarchy x86_64, download the package from [Releases](https://github.com/Fl4nor/asus-osd/releases/latest) and install it with `sudo pacman -U asus-osd-0.1.0-1-x86_64.pkg.tar.zst`. The package includes the user service.
+
+To build from source with Rust 1.85+, run these commands from a release checkout.
 
 ```sh
 cargo install --locked --path .
@@ -15,7 +17,7 @@ asus-osd daemon
 
 On Omarchy, launch the daemon from your graphical session so it inherits `OMARCHY_PATH`. On other Hyprland or Sway setups, run SwayOSD or a notification daemon such as mako, dunst, or swaync.
 
-To start it with a systemd graphical session, install the unit and set its executable to the Cargo-installed binary.
+For a Cargo install, install the systemd user unit and point it at the Cargo-installed binary. If you installed the Arch package, run only the final command.
 
 ```sh
 install -Dm644 contrib/asus-osd.service ~/.config/systemd/user/asus-osd.service
