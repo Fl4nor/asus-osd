@@ -2,6 +2,10 @@
 
 On-screen feedback for ASUS laptop hardware keys on Linux. Runs in your user session and picks Omarchy, SwayOSD, or desktop notifications automatically. Hardware support depends on the interfaces your laptop and kernel expose.
 
+![Animated key presses followed by Omarchy feedback for keyboard brightness, Aura lighting, power profiles, airplane mode, camera privacy, Fn Lock, and touchpad.](docs/asus-osd-demo.gif)
+
+The key presses are illustrated. The OSDs were captured in Omarchy on a ROG Strix G16. Scenes labeled CLI preview show feedback on demand. Key assignments vary by model.
+
 ## Install
 
 On Arch or Omarchy x86_64, download the package from [Releases](https://github.com/Fl4nor/asus-osd/releases/latest) and install it with `sudo pacman -U asus-osd-0.1.0-1-x86_64.pkg.tar.zst`. The package includes the user service.
