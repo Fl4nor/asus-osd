@@ -76,6 +76,36 @@ impl Platform {
     }
 }
 
+const AURA_PATH: &str = "/xyz/ljones/aura/test";
+const ARMOURY_PATH: &str = "/xyz/ljones/asus_armoury/panel_overdrive";
+
+struct Aura;
+#[interface(name = "xyz.ljones.Aura")]
+impl Aura {
+    #[zbus(property)]
+    fn led_mode(&self) -> u32 {
+        0
+    }
+}
+
+struct Slash;
+#[interface(name = "xyz.ljones.Slash")]
+impl Slash {
+    #[zbus(property)]
+    fn enabled(&self) -> bool {
+        true
+    }
+}
+
+struct Armoury;
+#[interface(name = "xyz.ljones.AsusArmoury")]
+impl Armoury {
+    #[zbus(property)]
+    fn current_value(&self) -> i32 {
+        0
+    }
+}
+
 struct Profiles;
 
 #[interface(name = "org.freedesktop.UPower.PowerProfiles")]
@@ -148,6 +178,13 @@ async fn watch_filters_sources_and_resets_baselines() {
         .await
         .unwrap();
     asusd.object_server().at(ROOT, Platform(0)).await.unwrap();
+    asusd.object_server().at(AURA_PATH, Aura).await.unwrap();
+    asusd.object_server().at(AURA_PATH, Slash).await.unwrap();
+    asusd
+        .object_server()
+        .at(ARMOURY_PATH, Armoury)
+        .await
+        .unwrap();
     asusd.request_name("xyz.ljones.Asusd").await.unwrap();
     let upower = bus.connect().await;
     upower
@@ -209,6 +246,30 @@ async fn watch_filters_sources_and_resets_baselines() {
     .await
     .expect("initial baselines");
     quiet(&mut output).await;
+
+    profile_signal(&asusd, AURA_PATH, "xyz.ljones.Aura", "LedMode", 3u32.into()).await;
+    assert_eq!(event(&mut output, "asusd", "aura_mode").await, "rainbow");
+    profile_signal(
+        &asusd,
+        AURA_PATH,
+        "xyz.ljones.Slash",
+        "Enabled",
+        false.into(),
+    )
+    .await;
+    assert_eq!(event(&mut output, "asusd", "slash_enabled").await, false);
+    profile_signal(
+        &asusd,
+        ARMOURY_PATH,
+        "xyz.ljones.AsusArmoury",
+        "CurrentValue",
+        1i32.into(),
+    )
+    .await;
+    assert_eq!(
+        event(&mut output, "asusd", "armoury_toggle").await["enabled"],
+        true
+    );
 
     let kbd = SignalEmitter::new(&upower, KBD).unwrap();
     kbd.emit(
