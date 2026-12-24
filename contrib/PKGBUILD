@@ -1,0 +1,39 @@
+pkgname=asus-osd
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Hardware-key OSD for ASUS laptops'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Fl4nor/asus-osd'
+license=('MIT')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+checkdepends=('dbus')
+optdepends=('upower: keyboard-backlight events'
+            'power-profiles-daemon: power profile fallback'
+            'swayosd: optional OSD backend')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# Replace with the release archive's checksum using updpkgsums before packaging.
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/asus-osd "$pkgdir/usr/bin/asus-osd"
+  install -Dm644 contrib/asus-osd.service "$pkgdir/usr/lib/systemd/user/asus-osd.service"
+  install -Dm644 contrib/69-asus-osd-wmi.rules "$pkgdir/usr/share/doc/asus-osd/69-asus-osd-wmi.rules"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

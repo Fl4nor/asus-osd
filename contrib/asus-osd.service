@@ -1,0 +1,12 @@
+[Unit]
+Description=ASUS hardware key on-screen display
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+ExecStart=asus-osd daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
